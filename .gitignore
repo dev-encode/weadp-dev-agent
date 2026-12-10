@@ -1,0 +1,40 @@
+# Secrets and local environment (never commit values)
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+
+# Claude Code local files
+.claude/settings.local.json
+.claude/worktrees/
+.playwright-mcp/
+
+#agent-work
+.agent-work/
+
+# Build output and dependencies (if app code is ever placed here)
+node_modules/
+.next/
+.turbo/
+build/
+dist/
+out/
+.gradle/
+.gradle-local/
+.gradle-user-home/
+
+# Logs and temp
+*.log
+logs/
+tmp/
+*.tmp
+
+# OS and editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
