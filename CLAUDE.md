@@ -21,7 +21,7 @@ commit and push the task's work branch -> merge into the base branch (skill `trd
 - **Skills:** [.claude/skills/](.claude/skills/): `setup-we-adp-dev` (one-shot team root setup), `init-agents-work` (interactive setup
   and the templates), `save-trds-to-tasks` ("list my trd"), `developer-mcp` (start, done, review a TRD; Manager only), `trd-flow` (`/trd-flow`: start a TRD on its own branch ->
   verify -> commit and push -> DONE -> merge into the base branch; also sets the base branch), `task-status`
-  (progress of every task, read-only).
+  (progress of every task, read-only), `weadp-help` (`/weadp-help`: how to use the kit, and the next step).
 - **Branches:** every task has its own branch, which is its work record; the base branch is for merges only
   (MG merges finished tasks into it). **One authoritative folder per app; a task ID never becomes a directory name.**
   A git worktree exists only when the user has approved it, by name and place.

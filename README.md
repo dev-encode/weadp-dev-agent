@@ -42,12 +42,13 @@ curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/ins
    from the release branch).
 6. With the `developer` MCP server connected, say **list my trd** to save your TRDs as tasks, start one with
    `/trd-flow start <task>`, and ask for **task status** at any time.
+7. Lost? `/weadp-help` shows every skill, a normal day's commands, and your project's next step.
 
 ## What install and update do
 
 **Install** writes only inside the project's `.claude/` folder:
 
-- `.claude/skills/`: `setup-we-adp-dev`, `init-agents-work`, `save-trds-to-tasks`, `developer-mcp`, `trd-flow`, `task-status`
+- `.claude/skills/`: `setup-we-adp-dev`, `init-agents-work`, `save-trds-to-tasks`, `developer-mcp`, `trd-flow`, `task-status`, `weadp-help`
 - `.claude/agents/`: `backend`, `frontend`, `testing`, `reviewer` (with the project name filled in)
 
 If `.claude/` already exists, the kit is **added** to it: only missing files are copied, an existing file is never
@@ -83,7 +84,7 @@ On Windows an `$env:` value stays set until the PowerShell window is closed; cle
 
 ### Uninstall
 
-Delete the six kit skill folders and the four agent files from `.claude/`, and the `~/.weadp-dev-agent` folder.
+Delete the seven kit skill folders and the four agent files from `.claude/`, and the `~/.weadp-dev-agent` folder.
 
 ## What is in the kit
 
@@ -97,6 +98,7 @@ Delete the six kit skill folders and the four agent files from `.claude/`, and t
 | `.claude/skills/developer-mcp/` | `/developer-mcp`: start, finish and review a TRD (Manager only) |
 | `.claude/skills/trd-flow/` | `/trd-flow`: runs one TRD from start to merge into the base branch; `/trd-flow base` sets the base branch |
 | `.claude/skills/trd-flow/scripts/` | `task-branch.ps1` (+ `.sh` launcher): the git steps (start, check, merge, status) |
+| `.claude/skills/weadp-help/` | `/weadp-help [topic]`: how to use the kit, and the next step for this project (read-only) |
 | `.claude/skills/task-status/` | **task status**: every task's stage, its branch's git state and the next step (read-only) |
 | `install.ps1`, `install.sh` | The install and update commands above |
 
