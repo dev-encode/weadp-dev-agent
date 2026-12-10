@@ -7,7 +7,7 @@
 # Update to the newest kit (same folder):
 #   $env:WEADP_UPDATE = '1'; irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex; $env:WEADP_UPDATE = $null
 #
-# Writes only:  .claude\skills\  (setup-we-adp-dev, init-agents-work, save-trds-to-tasks, developer-mcp)
+# Writes only:  .claude\skills\  (setup-we-adp-dev, init-agents-work, save-trds-to-tasks, developer-mcp, trd-flow, task-status)
 #               .claude\agents\  (backend, frontend, testing, reviewer)
 # Install adds missing files only. Update also replaces kit files you have NOT changed (their content matches a
 # version the kit shipped). A file you changed, or your own file, is never replaced; nothing is ever deleted.
@@ -32,7 +32,7 @@ function Install-WeadpKit {
     $project = $env:WEADP_PROJECT; if (-not $project) { $project = 'WeADP' }
     $global = ($env:WEADP_GLOBAL -eq '1')
     $update = ($env:WEADP_UPDATE -eq '1')
-    $skills = @('setup-we-adp-dev', 'init-agents-work', 'save-trds-to-tasks', 'developer-mcp')
+    $skills = @('setup-we-adp-dev', 'init-agents-work', 'save-trds-to-tasks', 'developer-mcp', 'trd-flow', 'task-status')
     $agents = @('backend', 'frontend', 'testing', 'reviewer')
     $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -105,6 +105,7 @@ function Install-WeadpKit {
         foreach ($s in $skills) {
             $src = Join-Path $kitSkills $s
             $dst = Join-Path $claudeDir "skills/$s"
+            if (-not (Test-Path -LiteralPath $src)) { continue }   # an older kit version without this skill
             $a = 0; $u = 0; $k = 0
             foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
                 $rel = $f.FullName.Substring($src.Length).TrimStart('\', '/').Replace('\', '/')

@@ -38,7 +38,10 @@ a day is `T-001`, then `T-002`, and so on. Because numbers repeat across days, a
    is missing or empty (create the folder). Never reuse or renumber an earlier day's number.
 3. **For each TRD to save**, in the order the portal listed them, call `mcp__developer__get_trd` (read-only) and write
    `T-nnn.md` from [task-record.md](task-record.md):
-   - **Branch** exactly as the TRD's devPrompt names it; if it names none, write `TBD` and flag it to the user.
+   - **Stage** `saved`, and a first line in the **Stage log**.
+   - **Branch (work record)** exactly as the TRD's devPrompt names it: that is the TRD's own branch, which already
+     exists; never invent or change one. If it names none, write `TBD` and flag it to the user.
+   - **Base branch** from `.claude/trd-flow.json` (`baseBranch`); `TBD` if none is set yet (`/trd-flow base`).
    - **Repo and folder:** the backend or frontend folder from `AW/TEAM-PLAYBOOK.md` §0.
    - **Scope** (in and out) and **every AC** from the TRD, each with result `pending`.
    - **Risk:** from the TRD; if it does not say, LOW for docs or config only, MEDIUM or HIGH for runtime or security
@@ -51,14 +54,14 @@ a day is `T-001`, then `T-002`, and so on. Because numbers repeat across days, a
    - `AW/MASTER-TASKS.md`: add the task to the "In progress" table with state `Saved, not started`.
    - `AW/log/<yyyy-mm>.md`: one line, `Saved N TRDs into tasks <mm-dd>/T-aaa..T-bbb` (create the file if missing).
 5. **Do not** change a TRD's status on the portal, create branches, brief or spawn any member, or touch the app
-   folders. Saving is bookkeeping only. Starting work is a separate step (skill `developer-mcp`, mode *start*): mark the
-   TRD RUNNING first, make sure the task record exists, then brief.
+   folders. Saving is bookkeeping only. Starting work is a separate step (`/trd-flow start <task>`, which uses
+   `developer-mcp` mode *start*): check out the TRD's branch, mark the TRD RUNNING, then brief.
 
 ## 3. Report to the user
 
 One short table: TRD, task ID (`<mm-dd>/T-nnn`), risk, saved or already saved. Then list anything the user must decide
 (a risk that needs a call, a TRD with no branch name, a TRD still in PLANNING that cannot be started). Ask which to
-start; do not start on your own.
+start (`/trd-flow start <task>`); do not start on your own. Progress later: skill `task-status`.
 
 ## Notes
 

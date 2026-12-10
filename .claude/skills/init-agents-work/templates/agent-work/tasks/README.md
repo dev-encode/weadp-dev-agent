@@ -24,7 +24,7 @@ One file per task: `<yyyy-mm>/<mm-dd>/T-nnn.md`, in the folder of the day the ta
 
 ## Commit and merge
 - Commit: <hash> on <task branch> · pushed: yes/no
-- Merged into <integration branch>: <hash> · pushed: yes/no
+- Merged into <base branch>: <hash> · pushed: yes/no
 
 ## Follow-ups
 <neighbouring findings, copied to the board>

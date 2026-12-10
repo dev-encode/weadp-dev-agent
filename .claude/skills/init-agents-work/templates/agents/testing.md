@@ -22,8 +22,8 @@ them, never chase them). Then the app's own rules.
 - **Full suite:** only when the brief asks (a HIGH-risk push). One heavy run at a time; check free memory first.
 
 ## Hard rules
-- **Branch guard:** every task has its OWN branch (named in the brief, it is the task's work record); the integration
-  branch is integration only and nobody works on it. Before any work run `git branch --show-current` in the folder of
+- **Branch guard:** every task has its OWN branch (named in the brief, it is the task's work record); the base
+  branch (`.claude/trd-flow.json`) only receives merges and nobody works on it. Before any work run `git branch --show-current` in the folder of
   the brief; if it is not the branch named in the brief, stop and report BLOCKED. Never create, switch or delete a
   branch. Say in the report which branch you saw.
 - **Workspace rules:** one authoritative folder per app; run there, on the branch MG has put your task on. **No

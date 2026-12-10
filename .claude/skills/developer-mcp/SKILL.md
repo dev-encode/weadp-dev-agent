@@ -31,6 +31,7 @@ Not here: use the skill **save-trds-to-tasks**. It lists the TRDs and saves each
 (`.agent-work/tasks/<yyyy-mm>/<mm-dd>/T-nnn.md`). Run it first; `start` below expects the task record to exist.
 
 ### start <TRD>
+Normally run as part of `/trd-flow start`, which first checks out the TRD's own (existing) branch.
 1. Re-list first: **never start a TRD whose `planStatus` is PLANNING or QA_PLANNING** (it changes; check now).
 2. One TRD at a time per builder. RUNNING is one-way (it cannot go back to waiting): confirm it is the right TRD.
 3. Read `get_trd`, then `get_trd_phase` for the phase about to start. Put scope, acceptance criteria (AC) and design

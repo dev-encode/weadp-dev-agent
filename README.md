@@ -38,13 +38,16 @@ curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/ins
    On macOS/Linux this step needs PowerShell 7: `brew install --cask powershell`.
 3. Fill the `TBD` values in `.agent-work/TEAM-PLAYBOOK.md` section 0.
 4. Commit `.claude/` and `CLAUDE.md`, so the whole team gets the agents and skills with the project.
-5. With the `developer` MCP server connected, say **list my trd** to save your TRDs as tasks.
+5. Set the base branch every finished task merges into: `/trd-flow base` (use an existing branch, or create one
+   from the release branch).
+6. With the `developer` MCP server connected, say **list my trd** to save your TRDs as tasks, start one with
+   `/trd-flow start <task>`, and ask for **task status** at any time.
 
 ## What install and update do
 
 **Install** writes only inside the project's `.claude/` folder:
 
-- `.claude/skills/`: `setup-we-adp-dev`, `init-agents-work`, `save-trds-to-tasks`, `developer-mcp`
+- `.claude/skills/`: `setup-we-adp-dev`, `init-agents-work`, `save-trds-to-tasks`, `developer-mcp`, `trd-flow`, `task-status`
 - `.claude/agents/`: `backend`, `frontend`, `testing`, `reviewer` (with the project name filled in)
 
 If `.claude/` already exists, the kit is **added** to it: only missing files are copied, an existing file is never
@@ -80,7 +83,7 @@ On Windows an `$env:` value stays set until the PowerShell window is closed; cle
 
 ### Uninstall
 
-Delete the four kit skill folders and the four agent files from `.claude/`, and the `~/.weadp-dev-agent` folder.
+Delete the six kit skill folders and the four agent files from `.claude/`, and the `~/.weadp-dev-agent` folder.
 
 ## What is in the kit
 
@@ -92,6 +95,9 @@ Delete the four kit skill folders and the four agent files from `.claude/`, and 
 | `.claude/skills/init-agents-work/scripts/` | `init-agent-work.ps1` (+ `.sh` launcher): the script both setup skills run |
 | `.claude/skills/save-trds-to-tasks/` | **list my trd**: lists the portal TRDs and saves each new one as a task record |
 | `.claude/skills/developer-mcp/` | `/developer-mcp`: start, finish and review a TRD (Manager only) |
+| `.claude/skills/trd-flow/` | `/trd-flow`: runs one TRD from start to merge into the base branch; `/trd-flow base` sets the base branch |
+| `.claude/skills/trd-flow/scripts/` | `task-branch.ps1` (+ `.sh` launcher): the git steps (start, check, merge, status) |
+| `.claude/skills/task-status/` | **task status**: every task's stage, its branch's git state and the next step (read-only) |
 | `install.ps1`, `install.sh` | The install and update commands above |
 
 `.agent-work/` (playbook, verification policy, board `MASTER-TASKS.md`, task records) is created in each project by
@@ -103,7 +109,19 @@ templates.
 
 The main session is the Manager (MG). It sets the risk (LOW, MEDIUM, HIGH), opens a task record, briefs the members,
 and is the only one who commits. Flow per task: fixed -> verified passed -> commit and push the task branch ->
-merge into the integration branch. Full rules: `.agent-work/TEAM-PLAYBOOK.md` and
+merge into the base branch.
+
+**Branches.** Each TRD names its own branch (its work record); it already exists, and the flow checks it out and
+works on it, never creating a task branch. Every finished task merges into one **base branch** (an existing branch,
+or one created from the release branch when you ask), set once with `/trd-flow base` and shared in
+`.claude/trd-flow.json`. Merging the base into the release branch is always your call.
+
+```
+list my trd  ->  /trd-flow start <task>  ->  implement  ->  verify  ->  commit + push the TRD branch
+             ->  mark the TRD DONE  ->  merge into the base branch (pushed)        task status: any time
+```
+
+Full rules: `.agent-work/TEAM-PLAYBOOK.md` and
 `.agent-work/VERIFICATION-POLICY.md` in your project after setup.
 
 ## Set up without Claude Code

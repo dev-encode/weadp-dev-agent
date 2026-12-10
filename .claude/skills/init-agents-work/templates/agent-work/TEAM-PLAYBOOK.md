@@ -11,8 +11,9 @@
 |---|---|
 | Backend folder | `{{BACKEND_DIR}}` |
 | Frontend folder | `{{FRONTEND_DIR}}` |
-| Integration branch | `{{INTEGRATION_BRANCH}}`: integration only, nobody works on it |
-| Task branch name pattern | `{{BRANCH_PATTERN}}` |
+| Base branch | Every finished task merges here; nobody works on it. An existing branch, or one created from the release branch when the user asks. Shared in `.claude/trd-flow.json`; set it with `/trd-flow base <name>` |
+| Release branch | `{{RELEASE_BRANCH}}`: the base branch is created from it; merging the base into it needs the user's word |
+| Task branch name pattern | `{{BRANCH_PATTERN}}` (a TRD names its own branch, which already exists: use it as named) |
 | Service ports (backend) | {{BACKEND_PORTS}} |
 | App ports (frontend) | {{FRONTEND_PORTS}} |
 | Next free migration number | {{NEXT_MIGRATION}} |
@@ -47,9 +48,9 @@ tasks, can't start other agents and doesn't talk to the user.
 | Code and own targeted tests | | R | R | | |
 | Integration, browser check, review (by risk) | approves | fixes | fixes | R | |
 | "Ready to test": what to restart, what to look at | R | | | | tests |
-| Commit and push the task branch, merge into the integration branch | **R, once verified passed** | | | | |
+| Commit and push the task branch, merge into the base branch | **R, once verified passed** | | | | |
 | Push check, full suite at the triggers | approves | | | R | |
-| Push the integration branch, merge into release branches | R | | | | **gives the word** |
+| Merge the base branch into the release branch | R | | | | **gives the word** |
 
 ## 3. How work flows
 
@@ -73,7 +74,7 @@ Frontend never works around a gap; it asks.
 The push check is build only. One full suite per app, at the push, only when the release holds HIGH work or the
 user asks.
 
-**Task flow:** `FIXED -> VERIFIED PASSED -> COMMIT and PUSH the task branch -> (TRD work: mark the TRD DONE) -> MERGE into the integration branch`.
+**Task flow:** `FIXED -> VERIFIED PASSED -> COMMIT and PUSH the task branch -> (TRD work: mark the TRD DONE) -> MERGE into the base branch`. The skill `trd-flow` runs this flow; the skill `task-status` shows every task's progress.
 MG runs the steps itself once a task is verified passed.
 1. *Verified passed* = the builder's report checked by MG, Testing PASS and Reviewer OK (HIGH/MEDIUM), no criterion FAIL
    (MANUAL is allowed, with evidence).
@@ -81,8 +82,8 @@ MG runs the steps itself once a task is verified passed.
    ID), then `git push -u origin <task branch>`. Never push another branch, never force-push.
    TRD work: right after the push, MG marks the TRD DONE with an `acResults` line for every AC (skill `developer-mcp`,
    mode *done*); commit messages then begin with the TRD number.
-3. *Merge:* `git merge --no-ff <task branch>` into the integration branch, in the authoritative app folder (clean tree
-   first). Pushing the integration branch itself, and any merge into a release branch, needs the user's word.
+3. *Merge:* `git merge --no-ff <task branch>` into the base branch with `task-branch merge` (skill `trd-flow`), in the authoritative app
+   folder (clean tree first); it pushes the base. Merging the base into the release branch needs the user's word.
 
 Any FAIL, open Reviewer finding or unverified claim stops the flow before step 2: fix first, tell the user. After the
 merge MG updates the task file and the board.
@@ -96,8 +97,11 @@ opened; index in `tasks/README.md`): brief sent, MG's checks, AC table, branch, 
 received" section with what each member reported and the evidence. The board is the one-screen summary; MG updates
 both on every report.
 
-**One branch per task:** each task has its own branch, from the base commit, never from another task's. That branch is
-the task's work record: every commit starts with the task ID. The integration branch is only for merges. Two tasks in
+**One branch per task:** each task has its own branch, never another task's. For TRD work it is the branch the TRD
+names: it already exists, MG checks it out (`task-branch start`) and never creates or renames it. That branch is the
+task's work record: every commit starts with the task ID. The base branch is only for merges; the only branch the
+flow creates is the base, when the user asks for it. Merging the base into a task branch (`task-branch sync`) only
+happens on the user's word. Two tasks in
 one repo at the same time run one after the other, or in a git worktree the user has approved by name and place
 (never named after a task ID).
 
@@ -108,7 +112,7 @@ stays untouched.
 ## 4. Rules for every member
 
 - **Branch guard (every member, every start):** `git branch --show-current` in the folder of the brief must say the
-  task's own branch named in the brief (never the integration branch), otherwise stop and report BLOCKED. MG checks
+  task's own branch named in the brief (never the base branch), otherwise stop and report BLOCKED. MG checks
   both repos before each brief and each commit.
 - **Shared tree:** builders write in the user's checkout of the repo in the brief (the user watches Source Control).
   Only MG changes branches. Each brief names one repo; never write in the other. Nobody runs `checkout`, `switch`,
