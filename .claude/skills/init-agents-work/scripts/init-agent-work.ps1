@@ -50,7 +50,8 @@ if (-not (Test-Path (Join-Path $Templates 'agents/backend.md'))) { throw "Templa
 if (-not (Test-Path $Target -PathType Container)) { throw "Target folder does not exist: $Target" }
 
 function Get-RelDir([string]$full) {
-    # child -> "name/", sibling -> "../name/"
+    # the target itself -> "./", child -> "name/", sibling -> "../name/"
+    if ($full -eq $Target) { return './' }
     $parent = Split-Path $full -Parent
     $name = Split-Path $full -Leaf
     if ($parent -eq $Target) { return "$name/" }
@@ -75,6 +76,8 @@ function Find-AppDir([string[]]$markers, [string]$hint) {
         if ($best.Count -gt 0) { return $best[0].FullName }
         return $hits[0].FullName
     }
+    # the project root itself is the app (single-repo project)
+    if (@($markers | Where-Object { Test-Path (Join-Path $Target $_) }).Count -gt 0) { return $Target }
     return $null
 }
 
@@ -88,65 +91,107 @@ function Resolve-Full([string]$rel) {
 # ---------- detection ----------
 $lower = $Project.ToLower()
 if (-not $BackendDir) {
-    $f = Find-AppDir @('settings.gradle', 'settings.gradle.kts') 'backend'
+    $f = Find-AppDir @('settings.gradle', 'settings.gradle.kts', 'build.gradle', 'build.gradle.kts', 'pom.xml') 'backend'
     if ($f) { $BackendDir = Get-RelDir $f } else { $BackendDir = "$lower-backend/" }
 }
 if (-not $FrontendDir) {
-    $f = Find-AppDir @('pnpm-workspace.yaml', 'turbo.json', 'next.config.js', 'next.config.mjs') 'frontend'
+    $f = Find-AppDir @('pnpm-workspace.yaml', 'turbo.json', 'next.config.js', 'next.config.mjs', 'next.config.ts', 'vite.config.ts', 'vite.config.js') 'frontend'
     if ($f) { $FrontendDir = Get-RelDir $f } else { $FrontendDir = "$lower-frontend/" }
 }
 $backendFull = Resolve-Full $BackendDir
 $frontendFull = Resolve-Full $FrontendDir
 
+function Invoke-GitLines([string]$repo, [string[]]$gitArgs) {
+    # Windows PowerShell 5.1 turns a native command's stderr into a terminating error under 'Stop': relax it here.
+    $eap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { return @(& git -C $repo @gitArgs 2>$null) }
+    catch { return @() }
+    finally { $ErrorActionPreference = $eap }
+}
+
 if (-not $IntegrationBranch) {
     $IntegrationBranch = 'TBD'
-    $repo = $backendFull
-    if (-not $repo) { $repo = $Target }
-    if ((Test-Path (Join-Path $repo '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
-        # Windows PowerShell 5.1 turns a native command's stderr into a terminating error under 'Stop': relax it here.
-        $eap = $ErrorActionPreference
-        $ErrorActionPreference = 'Continue'
-        try { $branches = @(& git -C $repo for-each-ref --format='%(refname:short)' refs/heads 2>$null) }
-        catch { $branches = @() }
-        finally { $ErrorActionPreference = $eap }
-        foreach ($b in @('develop', 'main', 'master')) { if ($branches -contains $b) { $IntegrationBranch = $b; break } }
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        foreach ($repo in @($backendFull, $frontendFull, $Target)) {
+            if (-not $repo -or -not (Test-Path (Join-Path $repo '.git'))) { continue }
+            # local branches and the remote's (a fresh clone often has only origin/main)
+            $local = Invoke-GitLines $repo @('for-each-ref', '--format=%(refname:short)', 'refs/heads')
+            $remote = @(Invoke-GitLines $repo @('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin') |
+                ForEach-Object { $_ -replace '^origin/', '' })
+            $all = @($local) + @($remote)
+            # Only the usual names. A repo without them (e.g. a release branch as the remote default) stays TBD:
+            # a wrong guess here would send merges to the wrong branch.
+            foreach ($b in @('develop', 'main', 'master')) { if ($all -contains $b) { $IntegrationBranch = $b; break } }
+            if ($IntegrationBranch -ne 'TBD') { break }
+        }
     }
+}
+
+function Get-ModuleDirs([string]$root) {
+    # the root itself (single-module) plus its direct children (multi-module)
+    if (-not $root) { return @() }
+    $list = @(Get-Item -LiteralPath $root)
+    $list += @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue | Where-Object { -not $_.Name.StartsWith('.') })
+    return $list
+}
+
+function Get-SpringPort([string]$resources) {
+    # the server.port, 'default' when an application file exists without one, or $null when there is none
+    $found = $false
+    foreach ($n in @('application.yml', 'application.yaml')) {
+        $yml = Join-Path $resources $n
+        if (-not (Test-Path $yml)) { continue }
+        $found = $true
+        $lines = [IO.File]::ReadAllLines($yml)
+        # server.port only: the first "port:" indented under the top-level "server:" key
+        # (other blocks such as redis or rabbitmq also have a "port:")
+        $inServer = $false
+        foreach ($line in $lines) {
+            if ($line -match '^server:\s*$') { $inServer = $true; continue }
+            if ($inServer -and $line -match '^\S') { $inServer = $false }
+            if ($inServer -and $line -match '^\s+port:\s*(?:\$\{[A-Za-z_]+:)?(\d{2,5})') { return $Matches[1] }
+            if ($line -match '^server\.port:\s*(?:\$\{[A-Za-z_]+:)?(\d{2,5})') { return $Matches[1] }
+        }
+    }
+    $props = Join-Path $resources 'application.properties'
+    if (Test-Path $props) {
+        $found = $true
+        foreach ($line in [IO.File]::ReadAllLines($props)) {
+            if ($line -match '^\s*server\.port\s*[=:]\s*(?:\$\{[A-Za-z_]+:)?(\d{2,5})') { return $Matches[1] }
+        }
+    }
+    if ($found) { return 'default' }
+    return $null
 }
 
 if (-not $BackendPorts) {
     $BackendPorts = 'TBD'
-    if ($backendFull) {
-        $ports = @()
-        Get-ChildItem -LiteralPath $backendFull -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-            $yml = Join-Path $_.FullName 'src/main/resources/application.yml'
-            if (Test-Path $yml) {
-                # server.port only: the first "port:" indented under the top-level "server:" key
-                # (other blocks such as redis or rabbitmq also have a "port:")
-                $inServer = $false
-                $port = $null
-                foreach ($line in [IO.File]::ReadAllLines($yml)) {
-                    if ($line -match '^server:\s*$') { $inServer = $true; continue }
-                    if ($inServer -and $line -match '^\S') { break }
-                    if ($inServer -and $line -match '^\s+port:\s*(?:\$\{[A-Za-z_]+:)?(\d{2,5})') { $port = $Matches[1]; break }
-                }
-                if ($port) { $ports += "$($_.Name) :$port" }
-                else { $ports += "$($_.Name) :8080 (Spring default, no server.port)" }
-            }
-        }
-        if ($ports.Count -gt 0) { $BackendPorts = $ports -join ', ' }
+    $ports = @()
+    foreach ($d in (Get-ModuleDirs $backendFull)) {
+        $port = Get-SpringPort (Join-Path $d.FullName 'src/main/resources')
+        if ($port -eq 'default') { $ports += "$($d.Name) :8080 (Spring default, no server.port)" }
+        elseif ($port) { $ports += "$($d.Name) :$port" }
     }
+    if ($ports.Count -gt 0) { $BackendPorts = $ports -join ', ' }
 }
 
 if (-not $FrontendPorts) {
     $FrontendPorts = 'TBD'
-    if ($frontendFull -and (Test-Path (Join-Path $frontendFull 'apps'))) {
+    if ($frontendFull) {
+        $apps = @()
+        if (Test-Path (Join-Path $frontendFull 'apps')) { $apps = @(Get-ChildItem -LiteralPath (Join-Path $frontendFull 'apps') -Directory) }
+        if ($apps.Count -eq 0) { $apps = @(Get-Item -LiteralPath $frontendFull) }   # single app at the root
         $ports = @()
-        Get-ChildItem -LiteralPath (Join-Path $frontendFull 'apps') -Directory | ForEach-Object {
-            $pkg = Join-Path $_.FullName 'package.json'
-            if (Test-Path $pkg) {
-                $m = Select-String -LiteralPath $pkg -Pattern '"dev"\s*:\s*"[^"]*(?:-p|--port)\s+(\d{2,5})' | Select-Object -First 1
-                if ($m) { $ports += "$($_.Name) :$($m.Matches[0].Groups[1].Value)" }
-            }
+        foreach ($a in $apps) {
+            $pkg = Join-Path $a.FullName 'package.json'
+            if (-not (Test-Path $pkg)) { continue }
+            $m = Select-String -LiteralPath $pkg -Pattern '"dev"\s*:\s*"([^"]*)"' | Select-Object -First 1
+            if (-not $m) { continue }
+            $dev = $m.Matches[0].Groups[1].Value
+            if ($dev -match '(?:-p|--port)[ =](\d{2,5})' -or $dev -match '\bPORT=(\d{2,5})') { $ports += "$($a.Name) :$($Matches[1])" }
+            elseif ($dev -match '\bnext\b') { $ports += "$($a.Name) :3000 (Next.js default)" }
+            elseif ($dev -match '\bvite\b') { $ports += "$($a.Name) :5173 (Vite default)" }
         }
         if ($ports.Count -gt 0) { $FrontendPorts = $ports -join ', ' }
     }
@@ -154,18 +199,20 @@ if (-not $FrontendPorts) {
 
 if (-not $MigrationsDir) {
     $MigrationsDir = 'TBD'
-    if ($backendFull) {
-        $mig = Get-ChildItem -LiteralPath $backendFull -Directory -ErrorAction SilentlyContinue | ForEach-Object {
-            $p = Join-Path $_.FullName 'src/main/resources/db/migration'
-            if (Test-Path $p) { $p }
-        } | Select-Object -First 1
-        if ($mig) {
-            $MigrationsDir = '`' + ($BackendDir + $mig.Substring($backendFull.Length + 1)).Replace('\', '/') + '/`'
-            if (-not $NextMigration) {
-                $nums = @(Get-ChildItem -LiteralPath $mig -Filter 'V*__*.sql' | ForEach-Object {
-                    if ($_.Name -match '^V(\d+)__') { [int]$Matches[1] } })
-                if ($nums.Count -gt 0) { $NextMigration = 'V' + (($nums | Measure-Object -Maximum).Maximum + 1) }
-            }
+    $mig = $null
+    foreach ($d in (Get-ModuleDirs $backendFull)) {
+        $p = Join-Path $d.FullName 'src/main/resources/db/migration'
+        if (Test-Path $p) { $mig = [IO.Path]::GetFullPath($p); break }
+    }
+    if ($mig) {
+        $rel = $mig.Substring($backendFull.TrimEnd('\', '/').Length).TrimStart('\', '/').Replace('\', '/')
+        $prefix = $BackendDir
+        if ($prefix -eq './') { $prefix = '' }
+        $MigrationsDir = '`' + $prefix + $rel + '/`'
+        if (-not $NextMigration) {
+            $nums = @(Get-ChildItem -LiteralPath $mig -Filter 'V*__*.sql' | ForEach-Object {
+                if ($_.Name -match '^V(\d+)__') { [int]$Matches[1] } })
+            if ($nums.Count -gt 0) { $NextMigration = 'V' + (($nums | Measure-Object -Maximum).Maximum + 1) }
         }
     }
 }
