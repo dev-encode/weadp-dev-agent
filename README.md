@@ -15,36 +15,43 @@ team kit and targets the same stack (Spring Boot / Gradle backend, Next.js / pnp
 | `.claude/skills/developer-mcp/` | Start, finish and review a TRD with the `developer` MCP server (Manager only) |
 | `.agent-work/` | Playbook, verification policy, board (`MASTER-TASKS.md`), task records (`tasks/`) |
 | `CLAUDE.md` | Guidance for Claude Code in this repo |
-| `install.ps1`, `install.sh` | One-command install for Windows and macOS/Linux (see Install) |
+| `install.ps1`, `install.sh` | One-command install into a project's `.claude/`, for Windows and macOS/Linux (see Install) |
 
-## Install (each teammate, once)
+## Install
 
-Needs `git`. Installs the skills into `~/.claude/skills/`, so `/setup-we-adp-dev`, `/init-agents-work`,
-`/developer-mcp` and "list my trd" work in every project. Run the same command again to update.
+Run the command **in your project folder**. It adds the kit to that folder's `.claude/` and touches nothing else:
+`.claude/skills/` (the four skills) and `.claude/agents/` (`backend`, `frontend`, `testing`, `reviewer`).
+If `.claude/` already exists, the kit is **added** to it: an existing file is never replaced, nothing is deleted.
+Needs `git`.
 
 **Windows** (PowerShell):
 ```powershell
+cd C:\path\to\your-project
 irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex
 ```
 
 **macOS / Linux**:
 ```sh
+cd ~/path/to/your-project
 curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.sh | sh
 ```
 
-To also set up a project right away, give it the team root:
-```powershell
-$env:WEADP_TARGET = 'C:\work\team-root'; irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex
-```
-```sh
-curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.sh | sh -s -- --target ~/work/team-root
-```
-Setting up a project on macOS/Linux needs PowerShell 7 (`brew install --cask powershell`); installing the skills does
-not. Other options: `WEADP_REF` / `--ref` (branch or tag, default `main`), `WEADP_HOME` (where the kit is kept,
-default `~/.weadp-dev-agent`). The installer only replaces skill folders it installed itself (they hold a
-`.weadp-kit` file) and never overwrites project files. Restart Claude Code afterwards so it loads the skills.
+Then restart Claude Code in that folder and run `/setup-we-adp-dev`: it creates `.agent-work/` (kept out of git) and
+the `CLAUDE.md` sections. On macOS/Linux that step needs PowerShell 7 (`brew install --cask powershell`). Commit
+`.claude/` so the whole team gets the agents and skills with the project.
 
-To uninstall: delete the four skill folders from `~/.claude/skills/` and the `~/.weadp-dev-agent` folder.
+| Option | Windows (set before the command) | macOS / Linux (`... \| sh -s -- <option>`) |
+|---|---|---|
+| Install into another folder | `$env:WEADP_TARGET = 'C:\path'` | `--target DIR` |
+| Project name in the agent files (default `WeADP`) | `$env:WEADP_PROJECT = 'MyApp'` | `--project NAME` |
+| Skills for your user only (`~/.claude/skills`), no project | `$env:WEADP_GLOBAL = '1'` | `--global` |
+| Kit branch or tag (default `main`) | `$env:WEADP_REF = 'main'` | `--ref REF` |
+
+It refuses to run in your home folder or a drive root. Running it again adds only files that are missing, so a
+newer kit version never overwrites your files; to take a newer version of a kit file, delete that file and run the
+command again. The downloaded kit is kept in `~/.weadp-dev-agent`.
+
+To uninstall: delete the four kit skill folders and the four agent files from `.claude/`, and `~/.weadp-dev-agent`.
 
 ## How the team works
 
