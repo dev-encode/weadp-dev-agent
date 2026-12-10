@@ -94,6 +94,7 @@ ADDED=0; UPDATED=0; SAME=0; KEPT=0; OUTDATED=0
 
 # ---- skills ----
 for s in setup-we-adp-dev init-agents-work save-trds-to-tasks developer-mcp trd-flow task-status; do
+    [ -d "$KIT_SKILLS/$s" ] || continue   # an older kit version without this skill
     a=0; u=0; k=0
     (cd "$KIT_SKILLS/$s" && find . -type f) > "$TMP/list"
     while IFS= read -r f; do

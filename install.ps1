@@ -105,6 +105,7 @@ function Install-WeadpKit {
         foreach ($s in $skills) {
             $src = Join-Path $kitSkills $s
             $dst = Join-Path $claudeDir "skills/$s"
+            if (-not (Test-Path -LiteralPath $src)) { continue }   # an older kit version without this skill
             $a = 0; $u = 0; $k = 0
             foreach ($f in Get-ChildItem -LiteralPath $src -Recurse -File) {
                 $rel = $f.FullName.Substring($src.Length).TrimStart('\', '/').Replace('\', '/')
