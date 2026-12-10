@@ -5,7 +5,7 @@ change log) and [.agent-work/VERIFICATION-POLICY.md](.agent-work/VERIFICATION-PO
 commands). The main session is the Manager (MG): it owns the board
 [.agent-work/MASTER-TASKS.md](.agent-work/MASTER-TASKS.md), the task records in
 `.agent-work/tasks/<yyyy-mm>/<mm-dd>/T-nnn.md`, the branches and the commits. Flow per task: fixed -> verified passed ->
-commit and push the task's work branch -> merge into the base branch (shared in `.claude/trd-flow.json`; skill `trd-flow` runs the flow, `task-status` shows progress).
+commit and push the task's work branch -> merge into the base branch (shared in `.claude/trd-flow.json`; skill `trd-flow` runs the flow, `task-status` shows progress; `/weadp-help` explains every skill).
 
 - **Members:** sub-agents in [.claude/agents/](.claude/agents/): `backend`, `frontend`, `testing`, `reviewer`.
 - **Branches:** every task has its own branch, which is its work record; the base branch is for merges only

@@ -32,7 +32,7 @@ param(
     [string]$Command = 'init-agent-work.ps1',
     [switch]$FirstTask,      # write .agent-work/tasks/<yyyy-mm>/<mm-dd>/T-001.md for the setup itself
     [switch]$WithLayout,     # add the "Repository Layout" section to CLAUDE.md
-    [switch]$WithTrdSkills,  # copy the TRD skills (developer-mcp, save-trds-to-tasks, trd-flow, task-status) into the target
+    [switch]$WithTrdSkills,  # copy the TRD skills (developer-mcp, save-trds-to-tasks, trd-flow, task-status) and weadp-help into the target
     [switch]$NoGitignore,    # do not add .agent-work/ to the target's .gitignore
     [switch]$DryRun          # show what would happen, write nothing
 )
@@ -264,7 +264,7 @@ $dayRel = '.agent-work/tasks/' + $now.ToString('yyyy-MM') + '/' + $now.ToString(
 if (-not $DryRun) { New-Item -ItemType Directory -Path (Join-Path $Target $dayRel) -Force | Out-Null }
 
 if ($WithTrdSkills) {
-    foreach ($s in @('developer-mcp', 'save-trds-to-tasks', 'trd-flow', 'task-status')) {
+    foreach ($s in @('developer-mcp', 'save-trds-to-tasks', 'trd-flow', 'task-status', 'weadp-help')) {
         $src = Join-Path $SkillsDir $s
         $dst = Join-Path $Target ".claude/skills/$s"
         if (-not (Test-Path $src)) { $problems.Add("skill $s not found next to init-agents-work"); continue }

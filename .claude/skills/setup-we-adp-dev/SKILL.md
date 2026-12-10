@@ -29,7 +29,7 @@ stop and say so. (Use `/init-agents-work` for the interactive version.)
 
    It writes, skipping anything that exists:
    - `.claude/agents/` — `backend`, `frontend`, `testing`, `reviewer`;
-   - `.claude/skills/developer-mcp/`, `save-trds-to-tasks/`, `trd-flow/`, `task-status/` — the TRD skills;
+   - `.claude/skills/developer-mcp/`, `save-trds-to-tasks/`, `trd-flow/`, `task-status/`, `weadp-help/` — the TRD skills;
    - `.agent-work/` — playbook (constants filled from detection), verification policy, board, `tasks/README.md`,
      `log/`, today's folder `tasks/<yyyy-mm>/<mm-dd>/` with `T-001.md` recording this setup (also added to the task
      index and the board's Done table);
@@ -45,7 +45,8 @@ stop and say so. (Use `/init-agents-work` for the interactive version.)
    Next steps for the user:
    - fill the `TBD` constants in `.agent-work/TEAM-PLAYBOOK.md` §0,
    - have `testing` check the commands in `.agent-work/VERIFICATION-POLICY.md`,
-   - review and commit `.claude/` and `CLAUDE.md` (the skill does not commit; `.agent-work/` stays local).
+   - review and commit `.claude/` and `CLAUDE.md` (the skill does not commit; `.agent-work/` stays local),
+   - set the base branch with `/trd-flow base`; `/weadp-help` shows every skill and what to do next.
 
 ## The process the structure gives you (as in WeUMS)
 

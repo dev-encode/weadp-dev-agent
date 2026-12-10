@@ -7,7 +7,7 @@
 # Update to the newest kit (same folder):
 #   $env:WEADP_UPDATE = '1'; irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex; $env:WEADP_UPDATE = $null
 #
-# Writes only:  .claude\skills\  (setup-we-adp-dev, init-agents-work, save-trds-to-tasks, developer-mcp, trd-flow, task-status)
+# Writes only:  .claude\skills\  (setup-we-adp-dev, init-agents-work, save-trds-to-tasks, developer-mcp, trd-flow, task-status, weadp-help)
 #               .claude\agents\  (backend, frontend, testing, reviewer)
 # Install adds missing files only. Update also replaces kit files you have NOT changed (their content matches a
 # version the kit shipped). A file you changed, or your own file, is never replaced; nothing is ever deleted.
@@ -32,7 +32,7 @@ function Install-WeadpKit {
     $project = $env:WEADP_PROJECT; if (-not $project) { $project = 'WeADP' }
     $global = ($env:WEADP_GLOBAL -eq '1')
     $update = ($env:WEADP_UPDATE -eq '1')
-    $skills = @('setup-we-adp-dev', 'init-agents-work', 'save-trds-to-tasks', 'developer-mcp', 'trd-flow', 'task-status')
+    $skills = @('setup-we-adp-dev', 'init-agents-work', 'save-trds-to-tasks', 'developer-mcp', 'trd-flow', 'task-status', 'weadp-help')
     $agents = @('backend', 'frontend', 'testing', 'reviewer')
     $utf8 = New-Object System.Text.UTF8Encoding($false)
 
