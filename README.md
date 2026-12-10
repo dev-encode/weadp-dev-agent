@@ -45,11 +45,30 @@ the `CLAUDE.md` sections. On macOS/Linux that step needs PowerShell 7 (`brew ins
 | Install into another folder | `$env:WEADP_TARGET = 'C:\path'` | `--target DIR` |
 | Project name in the agent files (default `WeADP`) | `$env:WEADP_PROJECT = 'MyApp'` | `--project NAME` |
 | Skills for your user only (`~/.claude/skills`), no project | `$env:WEADP_GLOBAL = '1'` | `--global` |
+| Update kit files you have not changed | `$env:WEADP_UPDATE = '1'` | `--update` |
 | Kit branch or tag (default `main`) | `$env:WEADP_REF = 'main'` | `--ref REF` |
 
-It refuses to run in your home folder or a drive root. Running it again adds only files that are missing, so a
-newer kit version never overwrites your files; to take a newer version of a kit file, delete that file and run the
-command again. The downloaded kit is kept in `~/.weadp-dev-agent`.
+It refuses to run in your home folder or a drive root. The downloaded kit is kept in `~/.weadp-dev-agent`.
+
+### Update
+
+Run in the same project folder:
+
+```powershell
+# Windows
+$env:WEADP_UPDATE = '1'; irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex; $env:WEADP_UPDATE = $null
+```
+```sh
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.sh | sh -s -- --update
+```
+
+An update replaces a kit file only if you have not changed it: its content must match a version the kit shipped
+(checked against the kit's git history, so it also works for projects installed before the update option existed).
+A file you edited, or a file of your own, is always kept and listed as "kept as you have it"; to take the kit version
+of such a file, delete it and run the command again. Nothing is ever deleted. A normal install (without update)
+never replaces anything, and tells you when kit files you have not changed have a newer version.
+
 
 To uninstall: delete the four kit skill folders and the four agent files from `.claude/`, and `~/.weadp-dev-agent`.
 
