@@ -15,6 +15,36 @@ team kit and targets the same stack (Spring Boot / Gradle backend, Next.js / pnp
 | `.claude/skills/developer-mcp/` | Start, finish and review a TRD with the `developer` MCP server (Manager only) |
 | `.agent-work/` | Playbook, verification policy, board (`MASTER-TASKS.md`), task records (`tasks/`) |
 | `CLAUDE.md` | Guidance for Claude Code in this repo |
+| `install.ps1`, `install.sh` | One-command install for Windows and macOS/Linux (see Install) |
+
+## Install (each teammate, once)
+
+Needs `git`. Installs the skills into `~/.claude/skills/`, so `/setup-we-adp-dev`, `/init-agents-work`,
+`/developer-mcp` and "list my trd" work in every project. Run the same command again to update.
+
+**Windows** (PowerShell):
+```powershell
+irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex
+```
+
+**macOS / Linux**:
+```sh
+curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.sh | sh
+```
+
+To also set up a project right away, give it the team root:
+```powershell
+$env:WEADP_TARGET = 'C:\work\team-root'; irm https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.ps1 | iex
+```
+```sh
+curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.sh | sh -s -- --target ~/work/team-root
+```
+Setting up a project on macOS/Linux needs PowerShell 7 (`brew install --cask powershell`); installing the skills does
+not. Other options: `WEADP_REF` / `--ref` (branch or tag, default `main`), `WEADP_HOME` (where the kit is kept,
+default `~/.weadp-dev-agent`). The installer only replaces skill folders it installed itself (they hold a
+`.weadp-kit` file) and never overwrites project files. Restart Claude Code afterwards so it loads the skills.
+
+To uninstall: delete the four skill folders from `~/.claude/skills/` and the `~/.weadp-dev-agent` folder.
 
 ## How the team works
 
