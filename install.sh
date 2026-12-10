@@ -8,7 +8,8 @@
 # Update to the newest kit (same folder):
 #   curl -fsSL https://raw.githubusercontent.com/dev-encode/weadp-dev-agent/main/install.sh | sh -s -- --update
 #
-# Writes only:  .claude/skills/  (setup-we-adp-dev, init-agents-work, save-trds-to-tasks, developer-mcp)
+# Writes only:  .claude/skills/  (setup-we-adp-dev, init-agents-work, save-trds-to-tasks, developer-mcp,
+#               trd-flow, task-status)
 #               .claude/agents/  (backend, frontend, testing, reviewer)
 # Install adds missing files only. --update also replaces kit files you have NOT changed (their content matches a
 # version the kit shipped). A file you changed, or your own file, is never replaced; nothing is ever deleted.
@@ -92,7 +93,7 @@ ADDED=0; UPDATED=0; SAME=0; KEPT=0; OUTDATED=0
 : > "$TMP/kept"
 
 # ---- skills ----
-for s in setup-we-adp-dev init-agents-work save-trds-to-tasks developer-mcp; do
+for s in setup-we-adp-dev init-agents-work save-trds-to-tasks developer-mcp trd-flow task-status; do
     a=0; u=0; k=0
     (cd "$KIT_SKILLS/$s" && find . -type f) > "$TMP/list"
     while IFS= read -r f; do

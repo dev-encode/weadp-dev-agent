@@ -29,11 +29,11 @@ Sets up the agent team kit in a target project. The work is done by the script
      stop.
 
 3. **Ask only for gaps.** For constants the preview shows as `TBD` or got wrong (backend or frontend folder,
-   integration branch, ports, migrations), ask with one `AskUserQuestion` call (max 4 questions). A value the user does
+   release branch, ports, migrations), ask with one `AskUserQuestion` call (max 4 questions). A value the user does
    not know stays `TBD`; never invent one.
 
 4. **Run for real** with the answers as parameters: `-BackendDir`, `-FrontendDir` (folder with a trailing slash,
-   relative to the target, e.g. `../my-backend/`), `-IntegrationBranch`, `-BranchPattern`, `-BackendPorts`,
+   relative to the target, e.g. `../my-backend/`), `-ReleaseBranch`, `-BranchPattern`, `-BackendPorts`,
    `-FrontendPorts`, `-MigrationsDir`, `-NextMigration`, and `-Command "/init-agents-work"`. Add `-FirstTask` to
    record the setup as `T-001`, `-WithLayout` for the "Repository Layout" section in `CLAUDE.md`, `-WithTrdSkills`
    if the project uses the developer portal.

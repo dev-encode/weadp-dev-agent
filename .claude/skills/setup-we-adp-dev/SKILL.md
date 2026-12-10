@@ -29,15 +29,15 @@ stop and say so. (Use `/init-agents-work` for the interactive version.)
 
    It writes, skipping anything that exists:
    - `.claude/agents/` — `backend`, `frontend`, `testing`, `reviewer`;
-   - `.claude/skills/developer-mcp/`, `.claude/skills/save-trds-to-tasks/` — the TRD skills;
+   - `.claude/skills/developer-mcp/`, `save-trds-to-tasks/`, `trd-flow/`, `task-status/` — the TRD skills;
    - `.agent-work/` — playbook (constants filled from detection), verification policy, board, `tasks/README.md`,
      `log/`, today's folder `tasks/<yyyy-mm>/<mm-dd>/` with `T-001.md` recording this setup (also added to the task
      index and the board's Done table);
    - `CLAUDE.md` — the "Repository Layout" and "Agent team" sections (created, or appended if missing);
    - `.gitignore` — `.agent-work/` (the team keeps it local).
 
-   Detection: app folders (child or sibling with `settings.gradle` / `pnpm-workspace.yaml`), integration branch
-   (`develop`, `main` or `master`), backend ports (`server.port`, else Spring's 8080), frontend ports (`-p` in each
+   Detection: app folders (child or sibling with `settings.gradle` / `pnpm-workspace.yaml`), release branch
+   (`develop`, `main` or `master`, local or on origin), backend ports (`server.port`, else Spring's 8080), frontend ports (`-p` in each
    app's `dev` script), migrations folder and next `V<n>`. Not found -> `TBD`.
 
 2. **Report** from the script's output, short: files created and skipped, the constants, app folders found or
@@ -54,7 +54,7 @@ stop and say so. (Use `/init-agents-work` for the interactive version.)
 - `backend` and `frontend` build in their own app folder on the task's own branch; `testing` verifies; `reviewer`
   reads MEDIUM and HIGH diffs. Nobody but MG commits.
 - Flow: fixed -> verified passed -> commit and push the task branch -> (TRD work: mark DONE) -> merge into the
-  integration branch. "list my trd" saves portal TRDs as tasks (skill `save-trds-to-tasks`).
+  base branch (skill `trd-flow`; `task-status` shows progress). "list my trd" saves portal TRDs as tasks (skill `save-trds-to-tasks`).
 
 ## Rules
 

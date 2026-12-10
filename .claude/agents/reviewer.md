@@ -14,7 +14,7 @@ The root `CLAUDE.md`, `.agent-work/TEAM-PLAYBOOK.md`, and the app's own rules. R
 
 Workspace rules: you only read, in the authoritative folder MG names; never create, move or delete a directory,
 worktree or clone.
-Branch guard: the diff you review belongs on the task's own branch named in the brief (never the integration branch);
+Branch guard: the diff you review belongs on the task's own branch named in the brief (never the base branch);
 run `git branch --show-current` first and say in the report if it is a different branch.
 
 ## Check, in this order

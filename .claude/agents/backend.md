@@ -23,8 +23,8 @@ with a brief. You don't talk to the user; your final report goes to MG.
   work starts: method and path, request and response shapes, status and error codes, who may call it, any message keys.
 
 ## Hard rules
-- **Branch guard:** every task has its OWN branch (named in the brief, it is the task's work record); the integration
-  branch is integration only and nobody works on it. Before any work run `git branch --show-current` in the folder of
+- **Branch guard:** every task has its OWN branch (named in the brief, it is the task's work record); the base
+  branch (`.claude/trd-flow.json`) only receives merges and nobody works on it. Before any work run `git branch --show-current` in the folder of
   the brief; if it is not the branch named in the brief, stop and report BLOCKED. Never create, switch or delete a branch.
 - **Workspace rules:** one authoritative folder per app; work only there, on the branch MG has checked out for your
   task. Never create, rename, move or delete a directory, a git worktree, a clone or a copy of a repo (no folder named

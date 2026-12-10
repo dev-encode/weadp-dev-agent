@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   Templates come from ../templates next to this script. Values that are not passed are detected from the project
-  (app folders, integration branch, ports, migrations); what cannot be detected becomes TBD.
+  (app folders, release branch, ports, migrations); what cannot be detected becomes TBD.
   Works in Windows PowerShell 5.1 and PowerShell 7+ (Windows, macOS, Linux). All paths use '/', which every
   platform accepts. On macOS/Linux run it with pwsh, or through init-agent-work.sh next to this file.
 
@@ -23,7 +23,7 @@ param(
     [string]$Project = 'WeADP',
     [string]$BackendDir,
     [string]$FrontendDir,
-    [string]$IntegrationBranch,
+    [Alias('ReleaseBranch')][string]$IntegrationBranch,
     [string]$BranchPattern = 'feature/<task-id>-<short-name>',
     [string]$BackendPorts,
     [string]$FrontendPorts,
@@ -32,7 +32,7 @@ param(
     [string]$Command = 'init-agent-work.ps1',
     [switch]$FirstTask,      # write .agent-work/tasks/<yyyy-mm>/<mm-dd>/T-001.md for the setup itself
     [switch]$WithLayout,     # add the "Repository Layout" section to CLAUDE.md
-    [switch]$WithTrdSkills,  # copy the developer-mcp and save-trds-to-tasks skills into the target
+    [switch]$WithTrdSkills,  # copy the TRD skills (developer-mcp, save-trds-to-tasks, trd-flow, task-status) into the target
     [switch]$NoGitignore,    # do not add .agent-work/ to the target's .gitignore
     [switch]$DryRun          # show what would happen, write nothing
 )
@@ -221,7 +221,7 @@ if (-not $NextMigration) { $NextMigration = 'TBD' }
 $now = Get-Date
 $values = @{
     PROJECT = $Project; REPO_NAME = (Split-Path $Target -Leaf); DATE = $now.ToString('yyyy-MM-dd'); MMDD = $now.ToString('MM-dd')
-    BACKEND_DIR = $BackendDir; FRONTEND_DIR = $FrontendDir; INTEGRATION_BRANCH = $IntegrationBranch
+    BACKEND_DIR = $BackendDir; FRONTEND_DIR = $FrontendDir; RELEASE_BRANCH = $IntegrationBranch
     BRANCH_PATTERN = $BranchPattern; BACKEND_PORTS = $BackendPorts; FRONTEND_PORTS = $FrontendPorts
     MIGRATIONS_DIR = $MigrationsDir; NEXT_MIGRATION = $NextMigration; COMMAND = $Command
 }
@@ -264,7 +264,7 @@ $dayRel = '.agent-work/tasks/' + $now.ToString('yyyy-MM') + '/' + $now.ToString(
 if (-not $DryRun) { New-Item -ItemType Directory -Path (Join-Path $Target $dayRel) -Force | Out-Null }
 
 if ($WithTrdSkills) {
-    foreach ($s in @('developer-mcp', 'save-trds-to-tasks')) {
+    foreach ($s in @('developer-mcp', 'save-trds-to-tasks', 'trd-flow', 'task-status')) {
         $src = Join-Path $SkillsDir $s
         $dst = Join-Path $Target ".claude/skills/$s"
         if (-not (Test-Path $src)) { $problems.Add("skill $s not found next to init-agents-work"); continue }
@@ -359,7 +359,7 @@ if ($DryRun) { $mode = ' (dry run: nothing written)' }
 Write-Host "Agent team kit for $Project in $Target$mode"
 Write-Host ''
 Write-Host 'Constants:'
-foreach ($k in @('BACKEND_DIR', 'FRONTEND_DIR', 'INTEGRATION_BRANCH', 'BRANCH_PATTERN', 'BACKEND_PORTS', 'FRONTEND_PORTS', 'MIGRATIONS_DIR', 'NEXT_MIGRATION')) {
+foreach ($k in @('BACKEND_DIR', 'FRONTEND_DIR', 'RELEASE_BRANCH', 'BRANCH_PATTERN', 'BACKEND_PORTS', 'FRONTEND_PORTS', 'MIGRATIONS_DIR', 'NEXT_MIGRATION')) {
     Write-Host ("  {0,-19} {1}" -f $k, $values[$k])
 }
 if (-not $backendFull) { Write-Host "  (backend folder $BackendDir not found)" }
